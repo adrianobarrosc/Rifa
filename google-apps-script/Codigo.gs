@@ -2,14 +2,14 @@
  * CHÁ RIFA ANDRÉ LUIZ — "banco de dados" na Planilha Google
  *
  * Como usar (detalhes no README.md do repositório):
- *  1. Crie uma Planilha Google (ex.: "Chá Rifa André Luiz").
- *  2. Menu Extensões > Apps Script. Apague o conteúdo e cole este arquivo.
- *  3. Configurações do projeto (engrenagem) > Propriedades do script >
- *     adicione CHAVE_ADMIN = uma senha forte (para a página admin.html).
- *  4. Implantar > Nova implantação > Tipo "App da Web":
+ *  1. Cole este arquivo inteiro no editor do Apps Script e salve.
+ *  2. Escolha a função "configurarPlanilha" e clique em Executar.
+ *     Ela cria a planilha (se preciso) e gera a senha do organizador;
+ *     veja ambas no "Registro de execução".
+ *  3. Implantar > Nova implantação > Tipo "App da Web":
  *       Executar como: Eu
  *       Quem pode acessar: Qualquer pessoa
- *  5. Copie a URL (termina em /exec) e cole em config.js (SCRIPT_URL).
+ *  4. Copie a URL (termina em /exec) e cole em config.js (SCRIPT_URL).
  *
  * PRIVACIDADE: a planilha é só sua. A página pública recebe apenas
  * o número e o primeiro nome. O contato NUNCA sai deste script,
@@ -134,8 +134,21 @@ function mapaReservas_(aba) {
   return mapa;
 }
 
+function planilha_() {
+  // Script criado dentro da planilha (Extensões > Apps Script)
+  const ativa = SpreadsheetApp.getActiveSpreadsheet();
+  if (ativa) return ativa;
+  // Script avulso: usa (ou cria) uma planilha própria
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty("PLANILHA_ID");
+  if (id) return SpreadsheetApp.openById(id);
+  const nova = SpreadsheetApp.create("Chá Rifa André Luiz — Reservas");
+  props.setProperty("PLANILHA_ID", nova.getId());
+  return nova;
+}
+
 function aba_() {
-  const planilha = SpreadsheetApp.getActiveSpreadsheet();
+  const planilha = planilha_();
   let aba = planilha.getSheetByName(ABA);
   if (!aba) {
     aba = planilha.insertSheet(ABA);
@@ -172,7 +185,27 @@ function json_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
 
-/** Rode esta função uma vez pelo editor para criar a aba e autorizar o script. */
+/**
+ * Rode esta função UMA VEZ pelo editor (botão Executar).
+ * Cria a planilha/aba, autoriza o script e gera a senha do organizador.
+ * O resultado aparece no "Registro de execução".
+ */
 function configurarPlanilha() {
-  aba_();
+  const aba = aba_();
+  const planilha = aba.getParent();
+  // remove a "Página1"/"Sheet1" vazia, se existir
+  planilha.getSheets().forEach(function (s) {
+    if (s.getName() !== ABA && s.getLastRow() === 0 && planilha.getSheets().length > 1) planilha.deleteSheet(s);
+  });
+
+  const props = PropertiesService.getScriptProperties();
+  let chave = props.getProperty("CHAVE_ADMIN");
+  if (!chave) {
+    chave = Utilities.getUuid().replace(/-/g, "").slice(0, 10);
+    props.setProperty("CHAVE_ADMIN", chave);
+  }
+
+  Logger.log("✅ Planilha: " + planilha.getUrl());
+  Logger.log("🔑 Senha do organizador (admin.html): " + chave);
+  Logger.log("Próximo passo: Implantar > Nova implantação > App da Web.");
 }

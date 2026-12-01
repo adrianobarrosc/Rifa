@@ -21,7 +21,7 @@ Página do chá-rifa, instalável como app (PWA), com os números guardados numa
 1. Crie uma **Planilha Google** nova (ex.: “Chá Rifa André Luiz”). Ela fica **só na sua conta**; não a compartilhe.
 2. Na planilha: **Extensões → Apps Script**.
 3. Apague o código de exemplo e cole todo o conteúdo de [`google-apps-script/Codigo.gs`](google-apps-script/Codigo.gs). Salve (💾).
-4. Selecione a função **`configurarPlanilha`** no topo e clique **Executar**. O Google vai pedir autorização: aceite com a sua conta. *(Pode aparecer “O Google não verificou este app” → **Avançado** → **Acessar (não seguro)**; é o seu próprio script.)* Uma aba **Reservas** será criada.
+4. Selecione a função **`configurarPlanilha`** no topo e clique **Executar** (ela também gera a senha `CHAVE_ADMIN` e mostra o link da planilha no Registro de execução). O Google vai pedir autorização: aceite com a sua conta. *(Pode aparecer “O Google não verificou este app” → **Avançado** → **Acessar (não seguro)**; é o seu próprio script.)* Uma aba **Reservas** será criada.
 5. Defina a senha do organizador: ⚙️ **Configurações do projeto** → **Propriedades do script** → **Adicionar** → nome `CHAVE_ADMIN`, valor = uma senha forte.
 6. **Implantar → Nova implantação** → ⚙️ tipo **App da Web**:
    - *Executar como:* **Eu**
