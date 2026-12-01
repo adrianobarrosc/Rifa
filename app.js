@@ -111,6 +111,9 @@
       const r = await listar();
       if (!r.ok) throw new Error(r.erro || "Falha ao carregar");
       estado.ocupados = r.numeros || {};
+      // esquece números "meus" que foram liberados pelo organizador
+      estado.meus.forEach((n) => { if (estado.ocupados[n] === undefined) estado.meus.delete(n); });
+      localStorage.setItem("rifa-meus", JSON.stringify([...estado.meus]));
       localStorage.setItem("rifa-cache", JSON.stringify(estado.ocupados));
       desenhar();
       status("Atualizado às " + new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }));
