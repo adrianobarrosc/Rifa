@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Chá Rifa André Luiz</title>
+  <meta name="description" content="Nosso pequeno aventureiro já está chegando! Escolha seu número no Chá Rifa do André Luiz.">
+  <meta name="theme-color" content="#4c8c3a">
+
+  <!-- Compartilhamento (WhatsApp, etc.) -->
+  <meta property="og:title" content="Chá Rifa André Luiz 🦁">
+  <meta property="og:description" content="Escolha seu número e boa sorte! Prêmio de R$ 200,00 via PIX.">
+  <meta property="og:image" content="img/poster.jpg">
+  <meta property="og:type" content="website">
+
+  <!-- App instalável -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="img/favicon.png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Chá Rifa">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="img/poster.webp" type="image/webp">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="demo-banner" class="demo-banner" hidden>
+    🧪 Modo demonstração — as escolhas ficam salvas só neste aparelho. Configure o Google no <code>config.js</code>.
+  </div>
+
+  <main class="wrap">
+    <div class="poster" id="poster">
+      <picture>
+        <source srcset="img/poster.webp" type="image/webp">
+        <img src="img/poster.jpg" alt="Chá Rifa André Luiz — Prêmio de R$ 200,00 via PIX. Cada número: 1 pacote de fralda M ou G + 1 mimo. Sorteio em 20/01/2027; entregas das fraldas e mimos até 15/01/2027." width="1024" height="1536">
+      </picture>
+      <div class="grade" id="grade" role="grid" aria-label="Números de 1 a 100"></div>
+    </div>
+
+    <section class="painel">
+      <div class="progresso">
+        <div class="progresso-texto"><strong id="qtd-escolhidos">0</strong> de 100 números já escolhidos · <span id="qtd-livres">100</span> livres</div>
+        <div class="barra"><span id="barra"></span></div>
+      </div>
+
+      <div class="legenda">
+        <span><i class="leg livre"></i> Livre — toque para escolher</span>
+        <span><i class="leg ocupado"></i> Já escolhido</span>
+        <span><i class="leg meu"></i> Seus números</span>
+      </div>
+
+      <div class="acoes">
+        <button class="btn" id="btn-instalar" hidden>📲 Instalar app</button>
+        <button class="btn" id="btn-compartilhar">💬 Compartilhar</button>
+        <button class="btn btn-claro" id="btn-atualizar">🔄 Atualizar</button>
+      </div>
+      <p class="status" id="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <!-- Janela para reservar -->
+  <dialog id="dlg-reserva" class="placa">
+    <form id="form-reserva" class="caixa" method="dialog" autocomplete="on">
+      <div class="placa-topo">🐾</div>
+      <h2>Número <span id="dlg-numero" class="num-destaque">00</span></h2>
+      <p class="sub">Preencha para garantir o seu número:</p>
+
+      <label for="f-nome">Seu nome</label>
+      <input id="f-nome" name="name" autocomplete="name" required minlength="2" maxlength="60" placeholder="Ex.: Maria Souza">
+
+      <label for="f-contato">WhatsApp / telefone</label>
+      <input id="f-contato" name="tel" type="tel" inputmode="tel" autocomplete="tel" required minlength="8" maxlength="40" placeholder="(81) 9 9999-9999">
+
+      <!-- campo invisível anti-robô -->
+      <input class="hp" id="f-site" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+      <p class="privacidade">🔒 Seu contato <strong>não aparece na página</strong>. Só os pais do André Luiz terão acesso a ele. Na tabela aparecerá apenas seu primeiro nome.</p>
+
+      <p class="erro" id="dlg-erro" hidden></p>
+
+      <div class="dlg-botoes">
+        <button type="button" class="btn btn-claro" id="btn-cancelar">Cancelar</button>
+        <button type="submit" class="btn" id="btn-confirmar">Quero este número! 🦁</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Janela de sucesso -->
+  <dialog id="dlg-sucesso" class="placa">
+   <div class="caixa">
+    <div class="placa-topo">🎉</div>
+    <h2>Número <span id="ok-numero" class="num-destaque">00</span> é seu!</h2>
+    <p id="ok-msg"></p>
+    <p class="sub">Obrigado por fazer parte dessa aventura conosco! 💚</p>
+    <div class="dlg-botoes">
+      <button class="btn" id="btn-ok">Fechar</button>
+    </div>
+   </div>
+  </dialog>
+
+  <!-- Instruções iPhone -->
+  <dialog id="dlg-ios" class="placa">
+   <div class="caixa">
+    <div class="placa-topo">📲</div>
+    <h2>Instalar no iPhone</h2>
+    <p>No Safari, toque em <strong>Compartilhar</strong> <span aria-hidden="true">⬆️</span> e depois em <strong>“Adicionar à Tela de Início”</strong>.</p>
+    <div class="dlg-botoes"><button class="btn" id="btn-ios-ok">Entendi</button></div>
+   </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

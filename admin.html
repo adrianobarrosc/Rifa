@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Organizador · Chá Rifa André Luiz</title>
+  <link rel="icon" type="image/png" href="img/favicon.png">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .wrap { max-width: 900px; }
+    .painel h1 { margin: 0 0 6px; text-align: center; }
+    .login { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 10px 0; }
+    .login input { font: inherit; padding: 10px 12px; border: 2px solid #c9a062; border-radius: 12px; min-width: 240px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: .95rem; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid #e2c88f; text-align: left; vertical-align: middle; }
+    th { background: #4c8c3a; color: #fff; position: sticky; top: 0; }
+    td.n { font-weight: 700; color: #2e5e1e; font-size: 1.1rem; }
+    a.zap { color: #1a7f37; font-weight: 600; text-decoration: none; white-space: nowrap; }
+    .mini { font: inherit; font-size: .8rem; padding: 4px 10px; border-radius: 999px; border: 1px solid #b3261e; background: #fff; color: #b3261e; cursor: pointer; }
+    .resumo { text-align: center; margin: 8px 0; }
+    .tabela-wrap { overflow-x: auto; }
+    @media (max-width: 560px) { td.data, th.data { display: none; } }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="painel">
+      <h1>🦁 Área do organizador</h1>
+      <p class="sub">Aqui aparecem os contatos — esta lista só abre com a senha (CHAVE_ADMIN).</p>
+
+      <form class="login" id="form-login">
+        <input type="password" id="chave" placeholder="Senha do organizador" autocomplete="current-password" required>
+        <button class="btn" type="submit">Entrar</button>
+      </form>
+
+      <div id="area" hidden>
+        <p class="resumo" id="resumo"></p>
+        <div class="acoes">
+          <button class="btn" id="btn-recarregar">🔄 Recarregar</button>
+          <button class="btn btn-claro" id="btn-csv">⬇️ Baixar planilha (CSV)</button>
+          <button class="btn btn-claro" id="btn-sair">Sair</button>
+        </div>
+        <div class="tabela-wrap">
+          <table>
+            <thead><tr><th>Nº</th><th>Nome</th><th>Contato</th><th class="data">Reservado em</th><th>Entregue</th><th></th></tr></thead>
+            <tbody id="linhas"></tbody>
+          </table>
+        </div>
+      </div>
+      <p class="status" id="status"></p>
+    </section>
+  </main>
+
+  <script src="config.js"></script>
+  <script>
+  (function () {
+    const URL_API = ((window.RIFA_CONFIG || {}).SCRIPT_URL || "").trim();
+    const DEMO = !URL_API;
+    const $ = (s) => document.querySelector(s);
+    const pad = (n) => String(n).padStart(2, "0");
+    let chave = sessionStorage.getItem("rifa-chave") || "";
+    let registros = [];
+
+    async function chamar(payload) {
+      if (DEMO) {
+        const d = JSON.parse(localStorage.getItem("rifa-demo") || "{}");
+        if (payload.acao === "liberar") { delete d[payload.numero]; localStorage.setItem("rifa-demo", JSON.stringify(d)); return { ok: true }; }
+        return { ok: true, registros: Object.keys(d).map((k) => ({ numero: +k, nome: d[k].nome, contato: d[k].contato, data: d[k].data, entregue: false })).sort((a, b) => a.numero - b.numero) };
+      }
+      const r = await fetch(URL_API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ chave }, payload)) });
+      return r.json();
+    }
+
+    async function carregar() {
+      $("#status").textContent = "Carregando…";
+      try {
+        const r = await chamar({ acao: "admin" });
+        if (!r.ok) { $("#status").textContent = r.erro; sair(); return; }
+        registros = r.registros;
+        sessionStorage.setItem("rifa-chave", chave);
+        $("#form-login").hidden = true;
+        $("#area").hidden = false;
+        desenhar();
+        $("#status").textContent = (DEMO ? "Modo demonstração · " : "") + "Atualizado às " + new Date().toLocaleTimeString("pt-BR");
+      } catch (e) {
+        $("#status").textContent = "Erro de conexão.";
+      }
+    }
+
+    function linkZap(contato) {
+      let d = contato.replace(/\D/g, "");
+      if (d.length < 10) return null;
+      if (d.length <= 11) d = "55" + d;
+      return "https://wa.me/" + d;
+    }
+
+    function desenhar() {
+      const entregues = registros.filter((r) => r.entregue).length;
+      $("#resumo").innerHTML = "<strong>" + registros.length + "</strong> de 100 números escolhidos · <strong>" + entregues + "</strong> fraldas/mimos marcados como entregues";
+      const tb = $("#linhas");
+      tb.innerHTML = "";
+      registros.forEach((r) => {
+        const tr = document.createElement("tr");
+        const zap = linkZap(r.contato);
+        tr.innerHTML = '<td class="n"></td><td class="nome"></td><td class="ct"></td><td class="data"></td><td class="ent"></td><td><button class="mini">Liberar</button></td>';
+        tr.querySelector(".n").textContent = pad(r.numero);
+        tr.querySelector(".nome").textContent = r.nome;
+        if (zap) {
+          const a = document.createElement("a");
+          a.className = "zap"; a.href = zap; a.target = "_blank"; a.rel = "noopener";
+          a.textContent = "💬 " + r.contato;
+          tr.querySelector(".ct").appendChild(a);
+        } else tr.querySelector(".ct").textContent = r.contato;
+        tr.querySelector(".data").textContent = r.data ? new Date(r.data).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "";
+        tr.querySelector(".ent").textContent = r.entregue ? "✅" : "—";
+        tr.querySelector("button").addEventListener("click", async () => {
+          if (!confirm("Liberar o número " + pad(r.numero) + " (" + r.nome + ")? Ele volta a ficar disponível no site.")) return;
+          const res = await chamar({ acao: "liberar", numero: r.numero });
+          if (res.ok) carregar(); else alert(res.erro);
+        });
+        tb.appendChild(tr);
+      });
+    }
+
+    function sair() {
+      chave = ""; sessionStorage.removeItem("rifa-chave");
+      $("#form-login").hidden = false; $("#area").hidden = true;
+    }
+
+    $("#form-login").addEventListener("submit", (e) => { e.preventDefault(); chave = $("#chave").value; carregar(); });
+    $("#btn-recarregar").addEventListener("click", carregar);
+    $("#btn-sair").addEventListener("click", sair);
+    $("#btn-csv").addEventListener("click", () => {
+      const esc = (v) => '"' + String(v).replace(/"/g, '""') + '"';
+      const csv = ["Número;Nome;Contato;Reservado em;Entregue"].concat(
+        registros.map((r) => [pad(r.numero), r.nome, r.contato, r.data ? new Date(r.data).toLocaleString("pt-BR") : "", r.entregue ? "Sim" : "Não"].map(esc).join(";"))
+      ).join("\r\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
+      a.download = "cha-rifa-andre-luiz.csv";
+      a.click();
+    });
+
+    if (chave || DEMO) carregar();
+  })();
+  </script>
+</body>
+</html>

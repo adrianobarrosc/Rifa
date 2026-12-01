@@ -1,0 +1,290 @@
+:root {
+  --verde: #4c8c3a;
+  --verde-escuro: #2f6b26;
+  --verde-tinta: #2e5e1e;
+  --madeira: #c8914f;
+  --madeira-escura: #7a4a1e;
+  --creme: #fbf1d3;
+  --creme-2: #f4e2b2;
+  --marrom: #3e2410;
+  --vermelho: #b3261e;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body { margin: 0; }
+html { background: #2f6b26; }
+
+body {
+  font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+  color: var(--marrom);
+  background:
+    radial-gradient(ellipse at top, rgba(255,255,255,.18), transparent 60%),
+    linear-gradient(180deg, #7fb34f 0%, #4c8c3a 45%, #2f6b26 100%) fixed;
+  min-height: 100vh;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.wrap {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: max(8px, env(safe-area-inset-top)) 8px 24px;
+}
+
+/* ---------- Cartaz com a grade clicável ---------- */
+.poster {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1024 / 1536;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0,0,0,.35);
+  container-type: inline-size;
+  background: var(--creme);
+}
+.poster picture, .poster img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.grade { position: absolute; inset: 0; pointer-events: none; }
+
+.cel {
+  position: absolute;
+  pointer-events: auto;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border-radius: 1.1cqw;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color .15s, box-shadow .15s, transform .1s;
+}
+.cel:focus-visible { outline: .45cqw solid #e8a317; outline-offset: .1cqw; }
+
+.cel.livre:hover, .cel.livre:focus-visible {
+  background: rgba(255, 214, 102, .45);
+  box-shadow: inset 0 0 0 .3cqw rgba(201, 135, 25, .9);
+}
+.cel.livre:active { transform: scale(.96); }
+
+.cel.ocupado {
+  background: linear-gradient(160deg, #4f9040, #2f6b26);
+  box-shadow: inset 0 0 0 .25cqw rgba(30,70,20,.9);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  text-align: center;
+  line-height: 1.05;
+}
+.cel.ocupado .n {
+  font-weight: 700;
+  font-size: 2.1cqw;
+}
+.cel.ocupado .nm {
+  font-weight: 500;
+  font-size: 1.45cqw;
+  max-width: 94%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cel.ocupado::after {
+  content: "🐾";
+  position: absolute;
+  right: .4cqw;
+  top: .2cqw;
+  font-size: 1.3cqw;
+  opacity: .85;
+}
+.cel.meu {
+  background: linear-gradient(160deg, #eaa62a, #c97814);
+  box-shadow: inset 0 0 0 .3cqw rgba(122,74,30,.95);
+}
+.cel.pendente {
+  background: rgba(255, 214, 102, .7);
+  animation: pulsar 1s ease-in-out infinite;
+}
+@keyframes pulsar { 50% { opacity: .5; } }
+
+/* ---------- Painel abaixo do cartaz ---------- */
+.painel {
+  margin-top: 14px;
+  background: var(--creme);
+  border: 3px solid var(--madeira);
+  border-radius: 18px;
+  padding: 14px 16px;
+  box-shadow: 0 6px 18px rgba(0,0,0,.25);
+}
+.progresso-texto { font-size: 1.05rem; text-align: center; }
+.progresso-texto strong { color: var(--verde-tinta); font-size: 1.25rem; }
+.barra {
+  margin: 8px 0 12px;
+  height: 12px;
+  background: var(--creme-2);
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid #d9b87a;
+}
+.barra span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, #7fb34f, var(--verde-escuro));
+  transition: width .5s;
+}
+.legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  justify-content: center;
+  font-size: .95rem;
+  margin-bottom: 12px;
+}
+.leg {
+  display: inline-block;
+  width: 18px; height: 14px;
+  border-radius: 4px;
+  vertical-align: -2px;
+  margin-right: 4px;
+}
+.leg.livre { background: #fff7df; border: 2px solid #7c9a5a; }
+.leg.ocupado { background: var(--verde); border: 2px solid var(--verde-escuro); }
+.leg.meu { background: #e8a317; border: 2px solid #7a4a1e; }
+
+.acoes { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+
+.btn {
+  font: inherit;
+  font-weight: 600;
+  font-size: 1rem;
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 18px;
+  background: linear-gradient(180deg, #5fa548, var(--verde-escuro));
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #1f4a18;
+}
+.btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #1f4a18; }
+.btn:disabled { opacity: .6; cursor: wait; }
+.btn-claro {
+  background: linear-gradient(180deg, #f6dca5, #e2b871);
+  color: var(--marrom);
+  box-shadow: 0 3px 0 #a87634;
+}
+.status { text-align: center; font-size: .85rem; margin: 10px 0 0; opacity: .75; min-height: 1em; }
+
+/* ---------- Janelas no estilo "placa de madeira" ---------- */
+dialog.placa {
+  border: 0;
+  padding: 0;
+  width: min(92vw, 420px);
+  border-radius: 22px;
+  background: transparent;
+  color: var(--marrom);
+}
+dialog.placa::backdrop { background: rgba(25, 45, 15, .6); backdrop-filter: blur(2px); }
+dialog.placa .caixa {
+  position: relative;
+  background:
+    repeating-linear-gradient(0deg, rgba(122,74,30,.05) 0 2px, transparent 2px 9px),
+    linear-gradient(180deg, #fcefcd, #f3d99c);
+  border: 5px solid var(--madeira);
+  border-radius: 22px;
+  padding: 26px 20px 18px;
+  box-shadow: inset 0 0 0 2px #e6c27f, 0 12px 30px rgba(0,0,0,.4);
+}
+.placa-topo {
+  position: absolute;
+  top: -20px; left: 50%;
+  transform: translateX(-50%);
+  font-size: 22px;
+  background: var(--madeira);
+  border: 3px solid var(--madeira-escura);
+  border-radius: 999px;
+  width: 40px; height: 40px;
+  display: grid; place-items: center;
+}
+dialog.placa { overflow: visible; }
+dialog.placa h2 {
+  margin: 4px 0 4px;
+  text-align: center;
+  font-size: 1.6rem;
+  color: var(--marrom);
+}
+.num-destaque {
+  display: inline-block;
+  background: var(--verde);
+  color: #fff;
+  border-radius: 10px;
+  padding: 0 10px;
+  box-shadow: 0 2px 0 var(--verde-escuro);
+}
+.sub { text-align: center; margin: 4px 0 12px; }
+dialog label { display: block; font-weight: 600; margin: 10px 0 4px; }
+dialog input {
+  width: 100%;
+  font: inherit;
+  font-size: 1.05rem;
+  padding: 10px 12px;
+  border: 2px solid #c9a062;
+  border-radius: 12px;
+  background: #fffaf0;
+  color: var(--marrom);
+}
+dialog input:focus { outline: none; border-color: var(--verde); box-shadow: 0 0 0 3px rgba(76,140,58,.25); }
+.hp { position: absolute !important; left: -9999px !important; width: 1px !important; height: 1px !important; opacity: 0; }
+.privacidade {
+  font-size: .88rem;
+  background: rgba(76,140,58,.12);
+  border-left: 4px solid var(--verde);
+  padding: 8px 10px;
+  border-radius: 8px;
+  margin: 14px 0 6px;
+}
+.erro {
+  color: #fff;
+  background: var(--vermelho);
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: .92rem;
+}
+.dlg-botoes { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
+
+/* ---------- Avisos ---------- */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  transform: translate(-50%, 140%);
+  background: var(--marrom);
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 14px;
+  max-width: 90vw;
+  text-align: center;
+  box-shadow: 0 6px 18px rgba(0,0,0,.35);
+  transition: transform .25s, opacity .25s;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 50;
+}
+.toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+.demo-banner {
+  background: #fff3c4;
+  color: #6a4a00;
+  text-align: center;
+  font-size: .85rem;
+  padding: 6px 10px;
+  border-bottom: 2px solid #e8c766;
+}
