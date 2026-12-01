@@ -8,7 +8,7 @@
 // as reservas ficam salvas apenas no navegador de quem testou.
 // ============================================================
 window.RIFA_CONFIG = {
-  SCRIPT_URL: "",
+  SCRIPT_URL: "https://script.google.com/macros/s/AKfycbzG3dQcT5E5k9ivSfqaepKlbVjON8Q3nuWr5e6Bgg4TRbfltempBjVOivceUDHnRIU/exec",
 
   // Intervalo (em segundos) para atualizar os números escolhidos
   ATUALIZAR_A_CADA: 20,
