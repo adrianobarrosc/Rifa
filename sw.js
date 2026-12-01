@@ -1,6 +1,6 @@
 // Service worker: deixa o app instalável e abrindo mesmo sem internet.
 // Ao alterar arquivos do site, aumente o número da versão abaixo.
-const VERSAO = "rifa-v3";
+const VERSAO = "rifa-v4";
 const ARQUIVOS = [
   "./",
   "index.html",

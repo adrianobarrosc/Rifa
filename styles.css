@@ -288,3 +288,16 @@ dialog input:focus { outline: none; border-color: var(--verde); box-shadow: 0 0 
   padding: 6px 10px;
   border-bottom: 2px solid #e8c766;
 }
+
+.entrega {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: rgba(76,140,58,.12);
+  border-left: 4px solid var(--verde);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin: 10px 0;
+  font-size: .95rem;
+}
+.entrega a { color: var(--verde-tinta); font-weight: 600; }

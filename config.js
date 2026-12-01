@@ -15,5 +15,12 @@ window.RIFA_CONFIG = {
 
   // Mensagem exibida depois que a pessoa reserva um número
   MENSAGEM_SUCESSO:
-    "Lembre-se: 1 pacote de fralda (M ou G) + 1 mimo, com entrega até 15/01/2027. O sorteio será em 20/01/2027. Boa sorte! 🍀"
+    "Lembre-se: 1 pacote de fralda (M ou G) + 1 mimo, com entrega até 15/01/2027. O sorteio será em 20/01/2027. Boa sorte! 🍀",
+
+  // Onde entregar a fralda + mimo (aparece depois da escolha do número)
+  ENDERECO_ENTREGA:
+    "Portaria do Edifício Ipê — Av. Engenheiro Domingos Ferreira, nº 3309, Boa Viagem, Recife-PE",
+  OBS_ENTREGA: "ou diretamente a um dos papais ou vovôs.",
+  LINK_MAPA:
+    "https://www.google.com/maps/search/?api=1&query=Av.+Engenheiro+Domingos+Ferreira,+3309,+Boa+Viagem,+Recife-PE"
 };

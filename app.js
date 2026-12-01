@@ -187,6 +187,13 @@
       dlg.close();
       $("#ok-numero").textContent = pad(n);
       $("#ok-msg").textContent = CFG.MENSAGEM_SUCESSO || "";
+      if (CFG.ENDERECO_ENTREGA) {
+        $("#ok-entrega").hidden = false;
+        $("#ok-endereco").textContent = CFG.ENDERECO_ENTREGA;
+        $("#ok-obs").textContent = CFG.OBS_ENTREGA || "";
+        $("#ok-mapa").hidden = !CFG.LINK_MAPA;
+        if (CFG.LINK_MAPA) $("#ok-mapa").href = CFG.LINK_MAPA;
+      }
       abrir($("#dlg-sucesso"));
       soltarConfete();
     } catch (err) {
